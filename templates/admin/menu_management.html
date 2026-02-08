@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Menu Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-utensils text-success"></i> Menu Management</h1>
+        <div>
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                <i class="fas fa-plus"></i> Add Category
+            </button>
+            <button class="btn btn-outline-success ms-2" data-bs-toggle="modal" data-bs-target="#addItemModal">
+                <i class="fas fa-hamburger"></i> Add Item
+            </button>
+        </div>
+    </div>
+    
+    <!-- Categories -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Categories</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Items</th>
+                            <th>Order</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                        <tr>
+                            <td>{{ category.id }}</td>
+                            <td>{{ category.name }}</td>
+                            <td>{{ category.description[:50] }}{% if category.description|length > 50 %}...{% endif %}</td>
+                            <td>{{ category.items|length }}</td>
+                            <td>{{ category.display_order }}</td>
+                            <td>
+                                {% if category.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="editCategory({{ category.id }})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger ms-1"
+                                        onclick="deleteCategory({{ category.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Menu Items -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Menu Items</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Featured</th>
+                            <th>Available</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in menu_items %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if item.image_url %}
+                                    <img src="{{ url_for('uploaded_file', filename=item.image_url) }}" 
+                                         alt="{{ item.name }}"
+                                         style="width: 50px; height: 50px; object-fit: cover; margin-right: 10px; border-radius: 5px;">
+                                    {% endif %}
+                                    {{ item.name }}
+                                </div>
+                            </td>
+                            <td>{{ item.category.name if item.category else 'Uncategorized' }}</td>
+                            <td>₦{{ "%.2f"|format(item.price) }}</td>
+                            <td>
+                                {% if item.is_featured %}
+                                <span class="badge bg-warning">Yes</span>
+                                {% else %}
+                                <span class="badge bg-secondary">No</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.is_available %}
+                                <span class="badge bg-success">Yes</span>
+                                {% else %}
+                                <span class="badge bg-danger">No</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="editMenuItem({{ item.id }})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger ms-1"
+                                        onclick="deleteMenuItem({{ item.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+{% include 'admin/modals/add_category.html' %}
+{% include 'admin/modals/add_item.html' %}
+{% include 'admin/modals/edit_category.html' %}
+{% include 'admin/modals/edit_item.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function editCategory(categoryId) {
+        fetch(`/api/category/${categoryId}`)
+            .then(response => response.json())
+            .then(data => {
+                // Populate edit modal with data
+                document.getElementById('editCategoryId').value = data.id;
+                document.getElementById('editCategoryName').value = data.name;
+                document.getElementById('editCategoryDescription').value = data.description;
+                document.getElementById('editDisplayOrder').value = data.display_order;
+                document.getElementById('editCategoryActive').checked = data.is_active;
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
+                modal.show();
+            });
+    }
+    
+    function deleteCategory(categoryId) {
+        if (confirm('Are you sure you want to delete this category? All items in this category will also be deleted!')) {
+            fetch(`/api/category/${categoryId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Category deleted successfully', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast(data.error || 'Error deleting category', 'danger');
+                }
+            });
+        }
+    }
+    
+    function editMenuItem(itemId) {
+        fetch(`/api/menu-item/${itemId}`)
+            .then(response => response.json())
+            .then(data => {
+                // Populate edit modal
+                document.getElementById('editItemId').value = data.id;
+                document.getElementById('editItemName').value = data.name;
+                document.getElementById('editItemDescription').value = data.description;
+                document.getElementById('editItemPrice').value = data.price;
+                document.getElementById('editItemCategory').value = data.category_id;
+                document.getElementById('editItemIngredients').value = data.ingredients || '';
+                document.getElementById('editCookingTime').value = data.cooking_time || '';
+                document.getElementById('editCalories').value = data.calories || '';
+                document.getElementById('editItemFeatured').checked = data.is_featured;
+                document.getElementById('editItemAvailable').checked = data.is_available;
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('editItemModal'));
+                modal.show();
+            });
+    }
+    
+    function deleteMenuItem(itemId) {
+        if (confirm('Are you sure you want to delete this menu item?')) {
+            fetch(`/api/menu-item/${itemId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Menu item deleted successfully', 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast(data.error || 'Error deleting item', 'danger');
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}

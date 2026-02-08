@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}Order Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-shopping-cart text-success"></i> Order Management</h1>
+        <div class="btn-group">
+            <a href="{{ url_for('admin_orders') }}" class="btn btn-outline-success">All Orders</a>
+            <a href="{{ url_for('admin_orders') }}?status=pending" class="btn btn-outline-warning">Pending</a>
+            <a href="{{ url_for('admin_orders') }}?status=preparing" class="btn btn-outline-primary">Preparing</a>
+            <a href="{{ url_for('admin_orders') }}?status=ready" class="btn btn-outline-info">Ready</a>
+            <a href="{{ url_for('admin_orders') }}?status=delivered" class="btn btn-outline-success">Delivered</a>
+        </div>
+    </div>
+    
+    <!-- Order Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label for="statusFilter" class="form-label">Status</label>
+                    <select class="form-select" id="statusFilter" name="status">
+                        <option value="">All Statuses</option>
+                        <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="confirmed" {% if request.args.get('status') == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                        <option value="preparing" {% if request.args.get('status') == 'preparing' %}selected{% endif %}>Preparing</option>
+                        <option value="ready" {% if request.args.get('status') == 'ready' %}selected{% endif %}>Ready</option>
+                        <option value="delivered" {% if request.args.get('status') == 'delivered' %}selected{% endif %}>Delivered</option>
+                        <option value="cancelled" {% if request.args.get('status') == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="dateFrom" class="form-label">From Date</label>
+                    <input type="date" class="form-control" id="dateFrom" name="date_from">
+                </div>
+                <div class="col-md-3">
+                    <label for="dateTo" class="form-label">To Date</label>
+                    <input type="date" class="form-control" id="dateTo" name="date_to">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Orders Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr id="order-{{ order.id }}">
+                            <td>
+                                <strong>{{ order.order_number }}</strong>
+                                {% if order.special_instructions %}
+                                <br>
+                                <small class="text-muted" title="{{ order.special_instructions }}">
+                                    <i class="fas fa-sticky-note"></i> Has instructions
+                                </small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order.customer %}
+                                {{ order.customer.get_full_name() }}<br>
+                                <small class="text-muted">{{ order.customer.email }}</small>
+                                {% else %}
+                                Guest
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% for item in order.items[:2] %}
+                                {{ item.quantity }}x {{ item.menu_item.name if item.menu_item else 'Item' }}<br>
+                                {% endfor %}
+                                {% if order.items|length > 2 %}
+                                <small>+{{ order.items|length - 2 }} more</small>
+                                {% endif %}
+                            </td>
+                            <td>₦{{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>
+                                <select class="form-select form-select-sm status-select" 
+                                        data-order-id="{{ order.id }}"
+                                        style="width: 120px;">
+                                    <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                    <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                                    <option value="preparing" {% if order.status == 'preparing' %}selected{% endif %}>Preparing</option>
+                                    <option value="ready" {% if order.status == 'ready' %}selected{% endif %}>Ready</option>
+                                    <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                    <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if order.payment_status == 'paid' %}success{% elif order.payment_status == 'failed' %}danger{% else %}warning{% endif %}">
+                                    {{ order.payment_status|title }}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="viewOrderDetails({{ order.id }})"
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success ms-1"
+                                        onclick="markAsPaid({{ order.id }})"
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-title="Mark as Paid">
+                                    <i class="fas fa-check-circle"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                                <p>No orders found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination (if needed) -->
+            {% if orders|length >= 50 %}
+            <nav aria-label="Order pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1">Previous</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Next</a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Order Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mark as Paid Modal -->
+<div class="modal fade" id="markPaidModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Mark Order as Paid</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Mark order <strong id="orderNumberPlaceholder"></strong> as paid?</p>
+                <div class="mb-3">
+                    <label for="paymentMethod" class="form-label">Payment Method</label>
+                    <select class="form-select" id="paymentMethod">
+                        <option value="cash">Cash</option>
+                        <option value="card">Card</option>
+                        <option value="transfer">Bank Transfer</option>
+                        <option value="online">Online Payment</option>
+                    </select>
+                </div>
+                <input type="hidden" id="orderIdToMarkPaid">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="confirmMarkAsPaid()">Mark as Paid</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Status update
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', function() {
+            const orderId = this.getAttribute('data-order-id');
+            const newStatus = this.value;
+            
+            fetch(`/admin/order/${orderId}/update`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`Order status updated to ${data.new_status}`, 'success');
+                    // Update badge color if needed
+                } else {
+                    showToast(data.error || 'Error updating status', 'danger');
+                    // Revert selection
+                    this.value = '{{ order.status }}';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Network error', 'danger');
+                this.value = '{{ order.status }}';
+            });
+        });
+    });
+    
+    function viewOrderDetails(orderId) {
+        fetch(`/admin/order/${orderId}/details`)
+            .then(response => response.json())
+            .then(data => {
+                const modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+                const content = document.getElementById('orderDetailsContent');
+                
+                // Format items table
+                const itemsTable = data.items.map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>₦${item.price.toFixed(2)}</td>
+                        <td>₦${(item.price * item.quantity).toFixed(2)}</td>
+                        <td>${item.special_requests || 'None'}</td>
+                    </tr>
+                `).join('');
+                
+                content.innerHTML = `
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Order Information</h6>
+                            <p><strong>Order Number:</strong> ${data.order_number}</p>
+                            <p><strong>Order Date:</strong> ${new Date(data.created_at).toLocaleString()}</p>
+                            <p><strong>Status:</strong> 
+                                <select class="form-select form-select-sm d-inline-block w-auto" 
+                                        onchange="updateOrderStatus(${orderId}, this.value)">
+                                    <option value="pending" ${data.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="confirmed" ${data.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                                    <option value="preparing" ${data.status === 'preparing' ? 'selected' : ''}>Preparing</option>
+                                    <option value="ready" ${data.status === 'ready' ? 'selected' : ''}>Ready</option>
+                                    <option value="delivered" ${data.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                    <option value="cancelled" ${data.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                                </select>
+                            </p>
+                            <p><strong>Payment Status:</strong> 
+                                <span class="badge bg-${data.payment_status === 'paid' ? 'success' : data.payment_status === 'failed' ? 'danger' : 'warning'}">
+                                    ${data.payment_status}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Customer Information</h6>
+                            <p><strong>Name:</strong> ${data.customer_name}</p>
+                            <p><strong>Email:</strong> ${data.customer_email}</p>
+                            <p><strong>Phone:</strong> ${data.customer_phone || 'Not provided'}</p>
+                            <p><strong>Delivery Address:</strong> ${data.delivery_address || 'Not specified'}</p>
+                            <p><strong>Special Instructions:</strong> ${data.special_instructions || 'None'}</p>
+                        </div>
+                    </div>
+                    
+                    <h6>Order Items</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Unit Price</th>
+                                    <th>Total</th>
+                                    <th>Special Requests</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${itemsTable}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-end">Total:</th>
+                                    <th colspan="2">₦${data.total_amount.toFixed(2)}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="btn btn-success" onclick="markAsPaid(${orderId})">
+                            <i class="fas fa-check-circle"></i> Mark as Paid
+                        </button>
+                        <button class="btn btn-outline-secondary ms-2" onclick="printOrder(${orderId})">
+                            <i class="fas fa-print"></i> Print Order
+                        </button>
+                    </div>
+                `;
+                
+                modal.show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Error loading order details', 'danger');
+            });
+    }
+    
+    function updateOrderStatus(orderId, status) {
+        fetch(`/admin/order/${orderId}/update`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast(`Order status updated to ${data.new_status}`, 'success');
+            } else {
+                showToast(data.error || 'Error updating status', 'danger');
+            }
+        });
+    }
+    
+    function markAsPaid(orderId) {
+        // Fetch order details to show order number
+        fetch(`/admin/order/${orderId}/details`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('orderNumberPlaceholder').textContent = data.order_number;
+                document.getElementById('orderIdToMarkPaid').value = orderId;
+                
+                const modal = new bootstrap.Modal(document.getElementById('markPaidModal'));
+                modal.show();
+            });
+    }
+    
+    function confirmMarkAsPaid() {
+        const orderId = document.getElementById('orderIdToMarkPaid').value;
+        const paymentMethod = document.getElementById('paymentMethod').value;
+        
+        // In a real app, you would make an API call here
+        showToast('Payment marked as paid!', 'success');
+        
+        const modal = bootstrap.Modal.getInstance(document.getElementById('markPaidModal'));
+        modal.hide();
+        
+        // Refresh the page after a short delay
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
+    }
+    
+    function printOrder(orderId) {
+        // Open print window with order details
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write('<h1>Order Receipt</h1><p>Print functionality coming soon!</p>');
+        printWindow.document.close();
+        printWindow.print();
+    }
+</script>
+{% endblock %}

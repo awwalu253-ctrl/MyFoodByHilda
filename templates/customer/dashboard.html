@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-2">Welcome back, {{ current_user.first_name or current_user.username }}!</h2>
+                            <p class="mb-0">Ready to order your favorite Nigerian dishes?</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{{ url_for('menu') }}" class="btn btn-light btn-lg">
+                                <i class="fas fa-utensils"></i> Order Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ orders|length }}</h3>
+                    <p class="text-muted mb-0">Total Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ orders|selectattr('status', 'equalto', 'pending')|list|length }}</h3>
+                    <p class="text-muted mb-0">Pending Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ orders|selectattr('status', 'equalto', 'preparing')|list|length }}</h3>
+                    <p class="text-muted mb-0">Preparing</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ orders|selectattr('status', 'equalto', 'delivered')|list|length }}</h3>
+                    <p class="text-muted mb-0">Delivered</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Recent Orders -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Orders</h5>
+                    <a href="{{ url_for('customer_orders') }}" class="btn btn-sm btn-success">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ order.order_number }}</strong>
+                                        {% if order.special_instructions %}
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-sticky-note"></i> Has instructions
+                                        </small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% for item in order.items[:2] %}
+                                        {{ item.quantity }}x {{ item.menu_item.name if item.menu_item else 'Item' }}<br>
+                                        {% endfor %}
+                                        {% if order.items|length > 2 %}
+                                        <small>+{{ order.items|length - 2 }} more</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>₦{{ "%.2f"|format(order.total_amount) }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'pending' %}warning{% else %}info{% endif %}">
+                                            {{ order.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" 
+                                                onclick="viewOrderDetails({{ order.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if order.status == 'pending' %}
+                                        <button class="btn btn-sm btn-outline-danger ms-1"
+                                                onclick="cancelOrder({{ order.id }})">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                        <h5>No orders yet</h5>
+                        <p class="text-muted">You haven't placed any orders yet.</p>
+                        <a href="{{ url_for('menu') }}" class="btn btn-success">
+                            <i class="fas fa-utensils"></i> Start Ordering
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{{ url_for('menu') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-utensils me-2"></i> Browse Menu
+                        </a>
+                        <a href="{{ url_for('customer_orders') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-history me-2"></i> Order History
+                        </a>
+                        <a href="{{ url_for('customer_profile') }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user me-2"></i> Update Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Featured Items -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Featured Dishes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{{ url_for('menu') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between">
+                                <span>Jollof Rice</span>
+                                <span class="text-success">₦2,500</span>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('menu') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between">
+                                <span>Pepper Soup</span>
+                                <span class="text-success">₦1,800</span>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('menu') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between">
+                                <span>Small Chops Platter</span>
+                                <span class="text-success">₦3,500</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Order Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Order Modal -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel order <strong id="cancelOrderNumber"></strong>?</p>
+                <div class="mb-3">
+                    <label for="cancelReason" class="form-label">Reason for cancellation (optional)</label>
+                    <textarea class="form-control" id="cancelReason" rows="3"></textarea>
+                </div>
+                <input type="hidden" id="orderIdToCancel">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Order</button>
+                <button type="button" class="btn btn-danger" onclick="confirmCancelOrder()">Cancel Order</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function viewOrderDetails(orderId) {
+        fetch(`/api/order/${orderId}/details`)
+            .then(response => response.json())
+            .then(data => {
+                const modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+                const content = document.getElementById('orderDetailsContent');
+                
+                const itemsTable = data.items.map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>₦${item.price.toFixed(2)}</td>
+                        <td>₦${(item.price * item.quantity).toFixed(2)}</td>
+                    </tr>
+                `).join('');
+                
+                content.innerHTML = `
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Order Information</h6>
+                            <p><strong>Order Number:</strong> ${data.order_number}</p>
+                            <p><strong>Order Date:</strong> ${new Date(data.created_at).toLocaleString()}</p>
+                            <p><strong>Status:</strong> <span class="badge bg-${getStatusColor(data.status)}">${data.status}</span></p>
+                            <p><strong>Payment:</strong> <span class="badge bg-${getPaymentColor(data.payment_status)}">${data.payment_status}</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Delivery Information</h6>
+                            <p><strong>Address:</strong> ${data.delivery_address || 'Not specified'}</p>
+                            <p><strong>Instructions:</strong> ${data.special_instructions || 'None'}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6>Order Items</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${itemsTable}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-end">Total:</th>
+                                    <th>₦${data.total_amount.toFixed(2)}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                `;
+                
+                modal.show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Error loading order details', 'danger');
+            });
+    }
+    
+    function cancelOrder(orderId) {
+        // Fetch order details
+        fetch(`/api/order/${orderId}/details`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('cancelOrderNumber').textContent = data.order_number;
+                document.getElementById('orderIdToCancel').value = orderId;
+                
+                const modal = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
+                modal.show();
+            });
+    }
+    
+    function confirmCancelOrder() {
+        const orderId = document.getElementById('orderIdToCancel').value;
+        const reason = document.getElementById('cancelReason').value;
+        
+        fetch(`/api/order/${orderId}/cancel`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: reason })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Order cancelled successfully', 'success');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('cancelOrderModal'));
+                modal.hide();
+                
+                // Refresh page after delay
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                showToast(data.error || 'Error cancelling order', 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Network error', 'danger');
+        });
+    }
+    
+    function getStatusColor(status) {
+        const colors = {
+            'pending': 'warning',
+            'confirmed': 'info',
+            'preparing': 'primary',
+            'ready': 'success',
+            'delivered': 'success',
+            'cancelled': 'danger'
+        };
+        return colors[status] || 'secondary';
+    }
+    
+    function getPaymentColor(paymentStatus) {
+        const colors = {
+            'pending': 'warning',
+            'paid': 'success',
+            'failed': 'danger'
+        };
+        return colors[paymentStatus] || 'secondary';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,1179 @@
+{% extends "base.html" %}
+
+{% block title %}Menu - My Food by Hilda Baci{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Menu Page Styles */
+    .menu-hero {
+        background: linear-gradient(135deg, rgba(46, 139, 87, 0.9), rgba(46, 139, 87, 0.7)), 
+                    url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: white;
+        padding: 100px 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .menu-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 30% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                   radial-gradient(circle at 70% 80%, rgba(255, 127, 80, 0.1) 0%, transparent 50%);
+        animation: floatBackground 30s linear infinite;
+    }
+
+    .menu-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Categories Navigation */
+    .categories-nav {
+        position: sticky;
+        top: 80px;
+        z-index: 100;
+        background: white;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        border-radius: 50px;
+        padding: 15px;
+        margin: -50px auto 50px;
+        max-width: 90%;
+    }
+
+    .category-filter {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .category-btn {
+        position: relative;
+        padding: 10px 25px;
+        border: 2px solid transparent;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+        background: #f8f9fa;
+        color: #495057;
+    }
+
+    .category-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: var(--gradient-primary);
+        transition: left 0.4s ease;
+        z-index: -1;
+    }
+
+    .category-btn:hover {
+        transform: translateY(-3px);
+        color: white;
+        box-shadow: 0 10px 20px rgba(46, 139, 87, 0.2);
+    }
+
+    .category-btn:hover::before {
+        left: 0;
+    }
+
+    .category-btn.active {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 5px 15px rgba(46, 139, 87, 0.3);
+        transform: translateY(-2px);
+    }
+
+    /* Category Sections */
+    .category-section {
+        margin-bottom: 100px;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.6s ease;
+    }
+
+    .category-section.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .category-header {
+        position: relative;
+        padding-bottom: 20px;
+        margin-bottom: 40px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .category-header::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 100px;
+        height: 2px;
+        background: var(--gradient-primary);
+    }
+
+    .category-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 20px;
+        background: rgba(46, 139, 87, 0.1);
+        border-radius: 50px;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    /* Menu Items Grid */
+    .menu-item-card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        background: white;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        height: 100%;
+    }
+
+    .menu-item-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(46, 139, 87, 0.15);
+    }
+
+    .menu-item-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: var(--gradient-primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s ease;
+        z-index: 1;
+    }
+
+    .menu-item-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .menu-item-image {
+        height: 220px;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.8s ease;
+    }
+
+    .menu-item-card:hover .menu-item-image {
+        transform: scale(1.1);
+    }
+
+    .menu-item-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.8) 100%);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        display: flex;
+        align-items: flex-end;
+        padding: 20px;
+    }
+
+    .menu-item-card:hover .menu-item-overlay {
+        opacity: 1;
+    }
+
+    .featured-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: var(--gradient-secondary);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        z-index: 2;
+        animation: pulse 2s infinite;
+    }
+
+    .item-details {
+        padding: 25px;
+    }
+
+    .item-price {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        position: relative;
+        display: inline-block;
+    }
+
+    .item-price::before {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 40px;
+        height: 3px;
+        background: var(--gradient-primary);
+        border-radius: 2px;
+    }
+
+    .item-meta {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-top: 10px;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .item-meta i {
+        color: var(--primary-color);
+    }
+
+    /* Add to Cart Button */
+    .add-to-cart-btn {
+        position: relative;
+        overflow: hidden;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.4s ease;
+    }
+
+    .add-to-cart-btn .btn-text {
+        position: relative;
+        z-index: 2;
+        transition: all 0.4s ease;
+    }
+
+    .add-to-cart-btn .btn-icon {
+        position: absolute;
+        right: 30px;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0;
+        transition: all 0.4s ease;
+    }
+
+    .add-to-cart-btn:hover {
+        padding-right: 50px;
+    }
+
+    .add-to-cart-btn:hover .btn-text {
+        transform: translateX(-10px);
+    }
+
+    .add-to-cart-btn:hover .btn-icon {
+        opacity: 1;
+        right: 20px;
+    }
+
+    /* Quick View Modal */
+    .quick-view-modal .modal-content {
+        border-radius: 20px;
+        overflow: hidden;
+        border: none;
+    }
+
+    .quick-view-modal .modal-header {
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+    }
+
+    .quick-view-image {
+        height: 300px;
+        object-fit: cover;
+        width: 100%;
+        border-radius: 15px;
+    }
+
+    /* Filter Animation */
+    .filtered-out {
+        animation: fadeOut 0.5s ease forwards;
+    }
+
+    .filtered-in {
+        animation: fadeIn 0.5s ease forwards;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        color: #e9ecef;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+    }
+
+    /* Floating Action Button */
+    .floating-cart-summary {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: white;
+        border-radius: 50px;
+        padding: 15px 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        z-index: 1000;
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.4s ease;
+    }
+
+    .floating-cart-summary.visible {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .cart-badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--gradient-secondary);
+        color: white;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    /* Animations */
+    @keyframes floatBackground {
+        0% {
+            background-position: 0% 0%;
+        }
+        100% {
+            background-position: 100% 100%;
+        }
+    }
+
+    @keyframes fadeOut {
+        from {
+            opacity: 1;
+            transform: scale(1);
+        }
+        to {
+            opacity: 0;
+            transform: scale(0.9);
+            display: none;
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes slideInFromBottom {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .menu-hero {
+            padding: 80px 0;
+            background-attachment: scroll;
+        }
+        
+        .categories-nav {
+            position: static;
+            margin: 20px auto;
+            border-radius: 20px;
+        }
+        
+        .category-filter {
+            overflow-x: auto;
+            justify-content: flex-start;
+            padding-bottom: 10px;
+        }
+        
+        .category-btn {
+            white-space: nowrap;
+        }
+        
+        .floating-cart-summary {
+            bottom: 20px;
+            right: 20px;
+            left: 20px;
+            justify-content: space-between;
+        }
+        
+        .menu-item-card:hover {
+            transform: translateY(-5px);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .menu-hero h1 {
+            font-size: 2.5rem;
+        }
+        
+        .category-section {
+            margin-bottom: 60px;
+        }
+    }
+
+    /* Loading Animation */
+    .loading-skeleton {
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% {
+            opacity: 0.5;
+            transform: translateX(-10px);
+        }
+        50% {
+            opacity: 1;
+            transform: translateX(10px);
+        }
+        100% {
+            opacity: 0.5;
+            transform: translateX(-10px);
+        }
+    }
+
+    /* Staggered Animation for Cards */
+    .menu-item-card {
+        animation: slideInFromBottom 0.6s ease forwards;
+        animation-delay: calc(var(--delay) * 100ms);
+        opacity: 0;
+    }
+
+    /* Price Tag Animation */
+    .price-tag {
+        position: relative;
+        display: inline-block;
+    }
+
+    .price-tag::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--gradient-primary);
+        transition: width 0.3s ease;
+    }
+
+    .menu-item-card:hover .price-tag::after {
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="menu-hero">
+    <div class="container">
+        <div class="menu-hero-content text-center animate__animated animate__fadeInDown">
+            <div class="hero-badge mb-4">
+                <i class="fas fa-utensils me-2"></i>
+                <span>Explore Our Legendary Menu</span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4" style="font-family: 'Playfair Display', serif;">
+                World Record <span class="text-warning">Flavors</span>
+            </h1>
+            <p class="lead fs-4 mb-4">
+                Experience the exact dishes that made history during Chef Hilda Baci's<br>
+                93-hour cooking marathon
+            </p>
+            <a href="#menu-categories" class="btn btn-light btn-lg px-5 py-3 rounded-pill text-success shadow-lg hover-grow">
+                <i class="fas fa-arrow-down me-2"></i> Browse Menu
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Navigation -->
+<div id="menu-categories" class="categories-nav animate__animated animate__fadeInUp animate__delay-1s">
+    <div class="category-filter">
+        <a href="{{ url_for('menu') }}" 
+           class="category-btn {% if not request.args.get('category') %}active{% endif %}"
+           onclick="filterCategory('all')">
+            <i class="fas fa-th-large me-2"></i> All Dishes
+        </a>
+        {% for category in categories %}
+        <a href="{{ url_for('menu') }}?category={{ category.id }}" 
+           class="category-btn {% if request.args.get('category')|string == category.id|string %}active{% endif %}"
+           onclick="filterCategory({{ category.id }})"
+           data-category="{{ category.id }}">
+            <i class="fas fa-{{ 'drumstick-bite' if loop.index == 1 else 'fish' if loop.index == 2 else 'seedling' if loop.index == 3 else 'bread-slice' }} me-2"></i>
+            {{ category.name }}
+        </a>
+        {% endfor %}
+        <a href="#featured" class="category-btn" onclick="scrollToFeatured()">
+            <i class="fas fa-fire me-2"></i> Featured
+        </a>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Search and Filter -->
+    <div class="row mb-5 animate__animated animate__fadeIn">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">
+                                    <i class="fas fa-search text-muted"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control border-start-0" 
+                                       id="menuSearch"
+                                       placeholder="Search dishes, ingredients, or flavors..."
+                                       onkeyup="searchMenu()">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="sortMenu" onchange="sortMenu()">
+                                <option value="default">Sort by: Recommended</option>
+                                <option value="price-asc">Price: Low to High</option>
+                                <option value="price-desc">Price: High to Low</option>
+                                <option value="name">Name: A to Z</option>
+                                <option value="featured">Featured First</option>
+                                <option value="newest">Newest First</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Items by Category -->
+    {% for category in categories %}
+    <div class="category-section" 
+         id="category-{{ category.id }}" 
+         data-category="{{ category.id }}"
+         style="--delay: {{ loop.index }}">
+        <div class="category-header animate__animated" data-animation="fadeInDown">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="display-6 fw-bold text-success mb-2">{{ category.name }}</h2>
+                    <div class="category-badge">
+                        <i class="fas fa-{{ 'drumstick-bite' if loop.index == 1 else 'fish' if loop.index == 2 else 'seedling' if loop.index == 3 else 'bread-slice' }}"></i>
+                        <span>{{ category.items|selectattr('is_available')|list|length }} Authentic Dishes</span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <a href="{{ url_for('menu') }}?category={{ category.id }}" class="btn btn-outline-success btn-sm rounded-pill">
+                        View All <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            <p class="lead text-muted mb-0">{{ category.description }}</p>
+        </div>
+        
+        {% set available_items = category.items|selectattr('is_available')|list %}
+        {% if available_items %}
+        <div class="row g-4">
+            {% for item in available_items[:6] %}
+            <div class="col-xl-4 col-lg-6">
+                <div class="menu-item-card" 
+                     data-item-id="{{ item.id }}"
+                     data-item-name="{{ item.name|lower }}"
+                     data-item-description="{{ item.description|lower }}"
+                     data-item-ingredients="{{ item.ingredients|lower if item.ingredients else '' }}"
+                     data-item-price="{{ item.price }}"
+                     data-item-featured="{{ 'true' if item.is_featured else 'false' }}"
+                     data-item-category="{{ category.id }}"
+                     style="--delay: {{ loop.index }}">
+                    {% if item.is_featured %}
+                    <div class="featured-badge">
+                        <i class="fas fa-crown me-1"></i> Featured
+                    </div>
+                    {% endif %}
+                    
+                    <div class="position-relative overflow-hidden">
+                        {% if item.image_url %}
+                        <img src="{{ url_for('uploaded_file', filename=item.image_url) }}" 
+                             class="menu-item-image" 
+                             alt="{{ item.name }}"
+                             loading="lazy">
+                        {% else %}
+                        <div class="menu-item-image bg-light d-flex align-items-center justify-content-center">
+                            <i class="fas fa-utensils fa-4x text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="menu-item-overlay">
+                            <div>
+                                <button class="btn btn-success btn-sm rounded-pill px-4" 
+                                        onclick="quickViewItem({{ item.id }})">
+                                    <i class="fas fa-eye me-1"></i> Quick View
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="item-details">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h4 class="fw-bold mb-1">{{ item.name }}</h4>
+                                <div class="item-meta">
+                                    <span>
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ item.cooking_time or 25 }} mins
+                                    </span>
+                                    {% if item.calories %}
+                                    <span>
+                                        <i class="fas fa-fire me-1"></i>
+                                        {{ item.calories }} cal
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="item-price">₦{{ "%.2f"|format(item.price) }}</div>
+                            </div>
+                        </div>
+                        
+                        <p class="text-muted mb-4">{{ item.description or "Authentic Nigerian dish prepared with traditional recipes and fresh ingredients." }}</p>
+                        
+                        {% if item.ingredients %}
+                        <div class="mb-4">
+                            <h6 class="text-success mb-2">
+                                <i class="fas fa-seedling me-2"></i>Key Ingredients
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for ingredient in item.ingredients.split(',')[:4] %}
+                                <span class="badge bg-light text-dark border">{{ ingredient.strip() }}</span>
+                                {% endfor %}
+                                {% if item.ingredients.split(',')|length > 4 %}
+                                <span class="badge bg-light text-dark border">+{{ item.ingredients.split(',')|length - 4 }} more</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-star text-warning me-1"></i>
+                                    <small class="text-muted">4.8 ({{ range(10, 100)|random }} reviews)</small>
+                                </div>
+                            </div>
+                            <button class="btn btn-success add-to-cart-btn" 
+                                    onclick="addToCartWithAnimation({{ item.id }})">
+                                <span class="btn-text">
+                                    <i class="fas fa-plus me-1"></i> Add to Cart
+                                </span>
+                                <span class="btn-icon">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if available_items|length > 6 %}
+        <div class="text-center mt-5">
+            <a href="{{ url_for('menu') }}?category={{ category.id }}" 
+               class="btn btn-outline-success btn-lg px-5 rounded-pill hover-grow">
+                <i class="fas fa-arrow-right me-2"></i>
+                View All {{ available_items|length }} {{ category.name }} Dishes
+            </a>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-utensils"></i>
+            </div>
+            <h4 class="text-muted mb-3">No dishes available in this category</h4>
+            <p class="text-muted mb-4">Check back soon for new additions!</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if not loop.last %}
+    <hr class="my-5 opacity-10">
+    {% endif %}
+    {% endfor %}
+
+    <!-- Featured Section -->
+    <div id="featured" class="category-section mt-5">
+        <div class="category-header animate__animated" data-animation="fadeInDown">
+            <h2 class="display-6 fw-bold text-warning mb-2">Chef's Special Selection</h2>
+            <div class="category-badge" style="background: rgba(255, 193, 7, 0.1); color: #ffc107;">
+                <i class="fas fa-crown"></i>
+                <span>Hilda's Signature Creations</span>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% set featured_items = [] %}
+            {% for category in categories %}
+                {% for item in category.items if item.is_featured and item.is_available %}
+                    {% set _ = featured_items.append(item) %}
+                {% endfor %}
+            {% endfor %}
+            
+            {% if featured_items %}
+                {% for item in featured_items[:3] %}
+                <div class="col-lg-4">
+                    <div class="menu-item-card featured-item" style="--delay: {{ loop.index }}">
+                        <div class="position-relative overflow-hidden">
+                            {% if item.image_url %}
+                            <img src="{{ url_for('uploaded_file', filename=item.image_url) }}" 
+                                 class="menu-item-image" 
+                                 alt="{{ item.name }}"
+                                 loading="lazy">
+                            {% else %}
+                            <div class="menu-item-image bg-warning bg-opacity-10 d-flex align-items-center justify-content-center">
+                                <i class="fas fa-crown fa-4x text-warning"></i>
+                            </div>
+                            {% endif %}
+                            <div class="featured-badge" style="background: var(--gradient-secondary);">
+                                <i class="fas fa-award me-1"></i> Signature Dish
+                            </div>
+                        </div>
+                        <div class="item-details">
+                            <h4 class="fw-bold mb-2">{{ item.name }}</h4>
+                            <p class="text-muted mb-3">{{ item.description }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="item-price">₦{{ "%.2f"|format(item.price) }}</div>
+                                <button class="btn btn-warning add-to-cart-btn" 
+                                        onclick="addToCartWithAnimation({{ item.id }})">
+                                    <span class="btn-text">
+                                        <i class="fas fa-star me-1"></i> Try Signature
+                                    </span>
+                                    <span class="btn-icon">
+                                        <i class="fas fa-shopping-bag"></i>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Floating Cart Summary -->
+<div id="floatingCartSummary" class="floating-cart-summary">
+    <div class="position-relative">
+        <i class="fas fa-shopping-bag fa-2x text-success"></i>
+        <span class="cart-badge">0</span>
+    </div>
+    <div>
+        <h6 class="mb-1">Your Order</h6>
+        <p class="mb-0 text-muted">₦<span id="floatingCartTotal">0.00</span> • <span id="floatingItemCount">0</span> items</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-success btn-sm rounded-pill" onclick="clearCart()">
+            <i class="fas fa-trash"></i>
+        </button>
+        <button class="btn btn-success btn-sm rounded-pill px-4" onclick="viewCart()">
+            View <i class="fas fa-arrow-right ms-1"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Quick View Modal -->
+<div class="modal fade quick-view-modal" id="quickViewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header" style="background: var(--gradient-primary);">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-eye me-2"></i>Quick View
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="row g-0">
+                    <div class="col-md-6">
+                        <div id="quickViewImage" class="quick-view-image bg-light">
+                            <!-- Image loaded via JavaScript -->
+                        </div>
+                    </div>
+                    <div class="col-md-6 p-4">
+                        <div id="quickViewContent">
+                            <!-- Content loaded via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">
+                    Close
+                </button>
+                <button type="button" class="btn btn-success rounded-pill px-4" id="quickViewAddToCart">
+                    <i class="fas fa-plus me-2"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Menu filtering and search functionality
+    function filterCategory(categoryId) {
+        const sections = document.querySelectorAll('.category-section');
+        const activeBtn = event?.currentTarget;
+        
+        // Update active button
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+        }
+        
+        if (categoryId === 'all') {
+            sections.forEach(section => {
+                section.style.display = 'block';
+                setTimeout(() => {
+                    section.classList.add('visible');
+                }, 100);
+            });
+        } else {
+            sections.forEach(section => {
+                if (section.dataset.category == categoryId) {
+                    section.style.display = 'block';
+                    setTimeout(() => {
+                        section.classList.add('visible');
+                        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                } else {
+                    section.classList.remove('visible');
+                    setTimeout(() => {
+                        section.style.display = 'none';
+                    }, 500);
+                }
+            });
+        }
+        
+        updateFloatingCart();
+    }
+
+    function searchMenu() {
+        const searchTerm = document.getElementById('menuSearch').value.toLowerCase();
+        const items = document.querySelectorAll('.menu-item-card');
+        
+        items.forEach(item => {
+            const name = item.dataset.itemName;
+            const description = item.dataset.itemDescription;
+            const ingredients = item.dataset.itemIngredients;
+            
+            const matches = name.includes(searchTerm) || 
+                           description.includes(searchTerm) || 
+                           ingredients.includes(searchTerm);
+            
+            if (searchTerm === '' || matches) {
+                item.classList.remove('filtered-out');
+                item.classList.add('filtered-in');
+                item.style.display = 'block';
+            } else {
+                item.classList.remove('filtered-in');
+                item.classList.add('filtered-out');
+                setTimeout(() => {
+                    item.style.display = 'none';
+                }, 500);
+            }
+        });
+        
+        // Show/hide empty message
+        const visibleItems = Array.from(items).filter(item => item.style.display !== 'none');
+        document.querySelectorAll('.empty-state').forEach(empty => {
+            empty.style.display = visibleItems.length === 0 ? 'block' : 'none';
+        });
+    }
+
+    function sortMenu() {
+        const sortValue = document.getElementById('sortMenu').value;
+        const containers = document.querySelectorAll('.row.g-4');
+        
+        containers.forEach(container => {
+            const items = Array.from(container.querySelectorAll('.menu-item-card'));
+            
+            items.sort((a, b) => {
+                switch(sortValue) {
+                    case 'price-asc':
+                        return parseFloat(a.dataset.itemPrice) - parseFloat(b.dataset.itemPrice);
+                    case 'price-desc':
+                        return parseFloat(b.dataset.itemPrice) - parseFloat(a.dataset.itemPrice);
+                    case 'name':
+                        return a.dataset.itemName.localeCompare(b.dataset.itemName);
+                    case 'featured':
+                        return (b.dataset.itemFeatured === 'true') - (a.dataset.itemFeatured === 'true');
+                    case 'newest':
+                        return parseInt(b.dataset.itemId) - parseInt(a.dataset.itemId);
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Reorder items
+            items.forEach(item => {
+                container.appendChild(item);
+            });
+        });
+    }
+
+    function scrollToFeatured() {
+        const featuredSection = document.getElementById('featured');
+        if (featuredSection) {
+            featuredSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Highlight featured items
+            document.querySelectorAll('.featured-item').forEach(item => {
+                item.classList.add('animate__animated', 'animate__pulse');
+                setTimeout(() => {
+                    item.classList.remove('animate__pulse');
+                }, 2000);
+            });
+        }
+    }
+
+    // Quick view functionality
+    function quickViewItem(itemId) {
+        // In a real app, fetch item details from server
+        // For demo, we'll use dummy data
+        const item = {
+            id: itemId,
+            name: "Jollof Rice Supreme",
+            description: "Our signature jollof rice prepared with fresh tomatoes, bell peppers, and aromatic spices. Served with fried plantains and grilled chicken.",
+            price: 4500,
+            cooking_time: 30,
+            calories: 650,
+            ingredients: ["Rice", "Fresh Tomatoes", "Bell Peppers", "Onions", "Garlic", "Ginger", "Thyme", "Bay Leaves", "Chicken Stock"],
+            image_url: "https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80"
+        };
+        
+        const modal = new bootstrap.Modal(document.getElementById('quickViewModal'));
+        
+        // Set modal content
+        document.getElementById('quickViewImage').innerHTML = `
+            <img src="${item.image_url}" class="w-100 h-100 object-fit-cover" alt="${item.name}">
+        `;
+        
+        document.getElementById('quickViewContent').innerHTML = `
+            <h3 class="fw-bold mb-3">${item.name}</h3>
+            <p class="text-muted mb-4">${item.description}</p>
+            
+            <div class="row mb-4">
+                <div class="col-6">
+                    <div class="bg-light p-3 rounded-3">
+                        <small class="text-muted d-block">Cooking Time</small>
+                        <strong><i class="fas fa-clock text-success me-2"></i>${item.cooking_time} mins</strong>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="bg-light p-3 rounded-3">
+                        <small class="text-muted d-block">Calories</small>
+                        <strong><i class="fas fa-fire text-success me-2"></i>${item.calories} cal</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <h6 class="text-success mb-3">
+                    <i class="fas fa-seedling me-2"></i>Ingredients
+                </h6>
+                <div class="d-flex flex-wrap gap-2">
+                    ${item.ingredients.map(ing => `
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success">
+                            ${ing}
+                        </span>
+                    `).join('')}
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="display-6 fw-bold text-success">₦${item.price.toFixed(2)}</div>
+                    <small class="text-muted">Serves 2-3 people</small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="input-group me-3" style="width: 120px;">
+                        <button class="btn btn-outline-success" type="button" onclick="updateQuantity(-1)">-</button>
+                        <input type="number" class="form-control text-center" value="1" min="1" max="10" id="itemQuantity">
+                        <button class="btn btn-outline-success" type="button" onclick="updateQuantity(1)">+</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Set add to cart button
+        document.getElementById('quickViewAddToCart').onclick = function() {
+            const quantity = parseInt(document.getElementById('itemQuantity').value);
+            addToCartWithAnimation(itemId, quantity);
+            modal.hide();
+        };
+        
+        modal.show();
+    }
+
+    function updateQuantity(change) {
+        const input = document.getElementById('itemQuantity');
+        let value = parseInt(input.value) + change;
+        if (value < 1) value = 1;
+        if (value > 10) value = 10;
+        input.value = value;
+    }
+
+    // Enhanced add to cart with animation
+    function addToCartWithAnimation(itemId, quantity = 1) {
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const existingItem = cart.find(item => item.id == itemId);
+        
+        if (existingItem) {
+            existingItem.quantity += quantity;
+        } else {
+            cart.push({ id: itemId, quantity: quantity });
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        
+        // Show success animation
+        const button = event?.target?.closest('.add-to-cart-btn') || event?.target;
+        if (button) {
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-check me-1"></i> Added!';
+            button.classList.add('btn-success');
+            button.classList.remove('btn-outline-success', 'btn-warning');
+            
+            // Animate cart icon
+            const cartIcon = document.querySelector('.floating-cart');
+            cartIcon.classList.add('animate__bounce');
+            
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                cartIcon.classList.remove('animate__bounce');
+            }, 1500);
+        }
+        
+        updateFloatingCart();
+        showToast('Item added to cart!', 'success');
+    }
+
+    // Update floating cart summary
+    function updateFloatingCart() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const total = cart.reduce((sum, item) => sum + (item.quantity * 2500), 0); // Demo price
+        const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+        
+        // Update floating cart
+        const floatingCart = document.getElementById('floatingCartSummary');
+        const badge = floatingCart.querySelector('.cart-badge');
+        const totalElement = document.getElementById('floatingCartTotal');
+        const countElement = document.getElementById('floatingItemCount');
+        
+        badge.textContent = itemCount;
+        totalElement.textContent = total.toFixed(2);
+        countElement.textContent = itemCount;
+        
+        // Show/hide floating cart
+        if (itemCount > 0 && !floatingCart.classList.contains('visible')) {
+            floatingCart.classList.add('visible');
+        } else if (itemCount === 0) {
+            floatingCart.classList.remove('visible');
+        }
+        
+        // Update cart count in navbar
+        updateCartCount();
+    }
+
+    // Scroll animations
+    function initScrollAnimations() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Animate cards within section
+                    const cards = entry.target.querySelectorAll('.menu-item-card');
+                    cards.forEach((card, index) => {
+                        card.style.animationDelay = `${index * 100}ms`;
+                    });
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+        
+        document.querySelectorAll('.category-section').forEach(section => {
+            observer.observe(section);
+        });
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        initScrollAnimations();
+        updateFloatingCart();
+        
+        // Check for category filter from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const categoryId = urlParams.get('category');
+        if (categoryId) {
+            setTimeout(() => {
+                filterCategory(categoryId);
+            }, 500);
+        }
+        
+        // Initialize tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+{% endblock %}

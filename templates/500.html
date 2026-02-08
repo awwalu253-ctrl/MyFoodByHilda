@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h1 class="display-1 text-danger">500</h1>
+            <h2 class="mb-4">Server Error</h2>
+            <p class="lead mb-4">
+                Something went wrong on our end. Please try again later.
+            </p>
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                Our technical team has been notified of this issue.
+            </div>
+            <div class="d-flex justify-content-center gap-3 mt-4">
+                <a href="{{ url_for('index') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-home"></i> Go Home
+                </a>
+                <button class="btn btn-outline-secondary btn-lg" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i> Go Back
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

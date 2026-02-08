@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Food by Hilda Baci{% endblock %}</title>
+    
+    <!-- Bootstrap 5 with Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Animate.css for animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+        :root {
+            --primary-color: #2e8b57;
+            --primary-dark: #1f6b42;
+            --secondary-color: #ff7f50;
+            --accent-color: #ffd700;
+            --dark-color: #1a1a1a;
+            --light-color: #f8f9fa;
+            --gradient-primary: linear-gradient(135deg, #2e8b57 0%, #3cb371 100%);
+            --gradient-secondary: linear-gradient(135deg, #ff7f50 0%, #ff6347 100%);
+            --shadow-sm: 0 2px 10px rgba(0,0,0,0.08);
+            --shadow-md: 0 5px 20px rgba(0,0,0,0.12);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Additional Styles for Animations */
+        .floating-cart {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background: var(--gradient-secondary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+        
+        .floating-cart:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 15px 30px rgba(255, 127, 80, 0.3);
+        }
+        
+        .floating-cart i {
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 1rem;
+            transition: var(--transition);
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-2px);
+        }
+        
+        .nav-indicator {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: var(--accent-color);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover .nav-indicator,
+        .nav-link.active .nav-indicator {
+            width: 80%;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-box {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 300px;
+            padding: 1rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .search-box.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(10px);
+        }
+        
+        .footer-link {
+            transition: var(--transition);
+            padding: 0.25rem 0;
+        }
+        
+        .footer-link:hover {
+            color: var(--accent-color) !important;
+            transform: translateX(5px);
+        }
+        
+        .social-links .btn {
+            width: 40px;
+            height: 40px;
+            transition: var(--transition);
+        }
+        
+        .social-links .btn:hover {
+            transform: translateY(-5px);
+            background: white;
+            color: var(--primary-color);
+        }
+        
+        .wave-divider {
+            position: relative;
+            top: 1px;
+        }
+        
+        .wave-divider svg {
+            display: block;
+            width: 100%;
+            height: 100px;
+        }
+        
+        .background-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bg-element-1,
+        .bg-element-2,
+        .bg-element-3 {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+        
+        .bg-element-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary-color);
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        
+        .bg-element-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--secondary-color);
+            bottom: 20%;
+            right: 10%;
+            animation-delay: 5s;
+        }
+        
+        .bg-element-3 {
+            width: 150px;
+            height: 150px;
+            background: var(--accent-color);
+            top: 60%;
+            left: 15%;
+            animation-delay: 10s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-20px) rotate(90deg);
+            }
+            50% {
+                transform: translateY(0) rotate(180deg);
+            }
+            75% {
+                transform: translateY(20px) rotate(270deg);
+            }
+        }
+        
+        /* Card Hover Effects */
+        .card {
+            transition: var(--transition);
+            border: none;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* Button Animations */
+        .btn {
+            transition: var(--transition) !important;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Custom Alert Styles */
+        .alert {
+            border-left: 4px solid;
+        }
+        
+        .alert-success {
+            border-left-color: #2e8b57;
+        }
+        
+        .alert-danger {
+            border-left-color: #dc3545;
+        }
+        
+        .alert-warning {
+            border-left-color: #ffc107;
+        }
+        
+        .alert-info {
+            border-left-color: #0dcaf0;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .search-box {
+                width: 250px;
+                right: -50px;
+            }
+            
+            .floating-cart {
+                bottom: 80px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+            
+            #backToTop {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .navbar-brand h1 {
+                font-size: 1.2rem;
+            }
+            
+            .search-box {
+                width: 200px;
+                right: -30px;
+            }
+        }
+
+        /* Toast Container */
+        .toast-container {
+            z-index: 9999;
+        }
+
+        /* Utility Classes */
+        .hover-grow {
+            transition: transform 0.3s ease;
+        }
+
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .divider-gradient {
+            width: 100px;
+            height: 4px;
+            background: var(--gradient-primary);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    
+    <!-- Floating Cart Icon -->
+    <div class="floating-cart animate__animated animate__fadeInUp animate__delay-1s" onclick="viewCart()">
+        <div class="position-relative">
+            <i class="fas fa-shopping-bag"></i>
+            <span id="floatingCartCount" class="badge bg-danger rounded-pill">0</span>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" class="btn btn-success rounded-circle shadow-lg" style="position: fixed; bottom: 30px; right: 30px; z-index: 1000; width: 50px; height: 50px; display: none;">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: var(--gradient-primary); box-shadow: var(--shadow-md);">
+        <div class="container py-2">
+            <!-- Logo -->
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <div class="logo-icon bg-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                     style="width: 50px; height: 50px; box-shadow: var(--shadow-sm);">
+                    <i class="fas fa-utensils text-success fs-4"></i>
+                </div>
+                <div>
+                    <h1 class="h4 mb-0 fw-bold">My Food</h1>
+                    <small class="text-light opacity-75">by Hilda Baci</small>
+                </div>
+            </a>
+
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Items -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item mx-2">
+                        <a class="nav-link position-relative {% if request.endpoint == 'index' %}active{% endif %}" 
+                           href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-2"></i>Home
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link position-relative {% if request.endpoint == 'menu' %}active{% endif %}" 
+                           href="{{ url_for('menu') }}">
+                            <i class="fas fa-utensils me-2"></i>Menu
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link position-relative {% if request.endpoint == 'about' %}active{% endif %}" 
+                           href="{{ url_for('about') }}">
+                            <i class="fas fa-award me-2"></i>Our Story
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item mx-2">
+                        <a class="nav-link position-relative {% if request.endpoint == 'contact' %}active{% endif %}" 
+                           href="{{ url_for('contact') }}">
+                            <i class="fas fa-phone me-2"></i>Contact
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Right Side Actions -->
+                <div class="d-flex align-items-center">
+                    <!-- Search -->
+                    <div class="search-container me-3">
+                        <button class="btn btn-light btn-sm rounded-pill search-toggle" onclick="toggleSearch()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <div class="search-box">
+                            <form action="{{ url_for('search') }}" method="GET" class="d-flex">
+                                <input type="text" class="form-control form-control-sm rounded-pill" 
+                                       name="q" placeholder="Search dishes..." id="searchInput">
+                                <button type="submit" class="btn btn-success btn-sm rounded-pill ms-2">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Auth Buttons / User Menu -->
+                    {% if current_user.is_authenticated %}
+                        <div class="dropdown">
+                            <button class="btn btn-light rounded-pill dropdown-toggle d-flex align-items-center" 
+                                    type="button" data-bs-toggle="dropdown">
+                                <div class="user-avatar bg-success rounded-circle d-flex align-items-center justify-content-center me-2"
+                                     style="width: 35px; height: 35px;">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                                <span class="d-none d-md-inline">{{ current_user.first_name|default(current_user.username, true)|truncate(15) }}</span>
+                                {% if current_user.is_admin %}
+                                    <span class="badge bg-warning ms-2">Admin</span>
+                                {% endif %}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 animate__animated animate__fadeIn">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center" href="{{ url_for('dashboard') }}">
+                                        <i class="fas fa-tachometer-alt me-3 text-success"></i>Dashboard
+                                    </a>
+                                </li>
+                                {% if current_user.is_admin %}
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center" href="{{ url_for('admin_dashboard') }}">
+                                        <i class="fas fa-cogs me-3 text-success"></i>Admin Panel
+                                    </a>
+                                </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center" href="{{ url_for('customer_profile') }}">
+                                        <i class="fas fa-user me-3 text-success"></i>My Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center" href="{{ url_for('customer_orders') }}">
+                                        <i class="fas fa-receipt me-3 text-success"></i>My Orders
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center text-danger" href="{{ url_for('logout') }}">
+                                        <i class="fas fa-sign-out-alt me-3"></i>Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-light rounded-pill">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                            <a href="{{ url_for('signup') }}" class="btn btn-light text-success rounded-pill shadow-sm">
+                                <i class="fas fa-user-plus me-2"></i>Sign Up
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Animated Background Elements -->
+    <div class="background-elements">
+        <div class="bg-element-1"></div>
+        <div class="bg-element-2"></div>
+        <div class="bg-element-3"></div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-4">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show animate__animated animate__fadeInDown shadow-sm border-0" 
+                         role="alert" style="border-radius: 15px;">
+                        <div class="d-flex align-items-center">
+                            <div class="alert-icon me-3">
+                                {% if category == 'success' %}
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                {% elif category == 'danger' %}
+                                    <i class="fas fa-exclamation-circle fa-2x"></i>
+                                {% elif category == 'warning' %}
+                                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                                {% elif category == 'info' %}
+                                    <i class="fas fa-info-circle fa-2x"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="alert-heading mb-1">{{ category|title }}</h6>
+                                <p class="mb-0">{{ message }}</p>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="flex-grow-1 py-4 animate__animated animate__fadeIn">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white mt-auto">
+        <!-- Wave Divider -->
+        <div class="wave-divider">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" 
+                      fill="#2e8b57"></path>
+            </svg>
+        </div>
+
+        <div class="container py-5">
+            <div class="row g-4">
+                <!-- Brand Column -->
+                <div class="col-lg-4 mb-4">
+                    <div class="footer-brand">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="footer-logo bg-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 60px; height: 60px;">
+                                <i class="fas fa-utensils text-success fs-3"></i>
+                            </div>
+                            <div>
+                                <h3 class="h4 mb-0 fw-bold">My Food</h3>
+                                <small class="text-light opacity-75">by Hilda Baci</small>
+                            </div>
+                        </div>
+                        <p class="text-light opacity-75 mb-4">
+                            Experience world-record Nigerian cuisine from Chef Hilda Baci, 
+                            Guinness World Record holder for the longest cooking marathon.
+                        </p>
+                        <div class="social-links">
+                            <a href="#" class="btn btn-outline-light rounded-circle me-2" data-bs-toggle="tooltip" title="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-light rounded-circle me-2" data-bs-toggle="tooltip" title="Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-light rounded-circle me-2" data-bs-toggle="tooltip" title="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-light rounded-circle" data-bs-toggle="tooltip" title="YouTube">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-4 mb-4">
+                    <h5 class="text-success mb-4 fw-bold">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <a href="{{ url_for('menu') }}" class="text-white text-decoration-none d-flex align-items-center footer-link">
+                                <i class="fas fa-chevron-right me-2 text-success"></i>Menu
+                            </a>
+                        </li>
+                        <li class="mb-3">
+                            <a href="{{ url_for('about') }}" class="text-white text-decoration-none d-flex align-items-center footer-link">
+                                <i class="fas fa-chevron-right me-2 text-success"></i>Our Story
+                            </a>
+                        </li>
+                        <li class="mb-3">
+                            <a href="{{ url_for('contact') }}" class="text-white text-decoration-none d-flex align-items-center footer-link">
+                                <i class="fas fa-chevron-right me-2 text-success"></i>Contact Us
+                            </a>
+                        </li>
+                        <li class="mb-3">
+                            <a href="{{ url_for('search') }}" class="text-white text-decoration-none d-flex align-items-center footer-link">
+                                <i class="fas fa-chevron-right me-2 text-success"></i>Search Menu
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="col-lg-3 col-md-4 mb-4">
+                    <h5 class="text-success mb-4 fw-bold">Contact Info</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-3 d-flex align-items-start">
+                            <i class="fas fa-map-marker-alt me-3 text-success mt-1"></i>
+                            <span>Victoria Island, Lagos, Nigeria</span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-center">
+                            <i class="fas fa-phone me-3 text-success"></i>
+                            <span>+234 812 345 6789</span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-center">
+                            <i class="fas fa-envelope me-3 text-success"></i>
+                            <span>info@myfoodbyhilda.com</span>
+                        </li>
+                        <li class="d-flex align-items-center">
+                            <i class="fas fa-clock me-3 text-success"></i>
+                            <span>Mon-Sun: 8AM - 10PM</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="col-lg-3 col-md-4 mb-4">
+                    <h5 class="text-success mb-4 fw-bold">Stay Updated</h5>
+                    <p class="text-light opacity-75 mb-4">Subscribe for new dishes and exclusive offers!</p>
+                    <form id="newsletterForm" class="newsletter-form">
+                        <div class="input-group mb-3">
+                            <input type="email" class="form-control rounded-pill border-0" 
+                                   placeholder="Your email" aria-label="Email" required>
+                            <button class="btn btn-success rounded-pill px-4" type="submit">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <div class="mt-4">
+                        <h6 class="text-success mb-3">Payment Methods</h6>
+                        <div class="d-flex gap-2">
+                            <i class="fab fa-cc-visa fa-2x text-light opacity-50"></i>
+                            <i class="fab fa-cc-mastercard fa-2x text-light opacity-50"></i>
+                            <i class="fab fa-cc-paypal fa-2x text-light opacity-50"></i>
+                            <i class="fas fa-money-bill-wave fa-2x text-light opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="bg-success opacity-25 my-4">
+
+            <!-- Copyright -->
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    <p class="mb-0 text-light opacity-75">
+                        &copy; 2024 My Food by Hilda Baci. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a href="#" class="text-white text-decoration-none me-3 footer-link">Privacy Policy</a>
+                    <a href="#" class="text-white text-decoration-none me-3 footer-link">Terms of Service</a>
+                    <a href="#" class="text-white text-decoration-none footer-link">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header" style="background: var(--gradient-primary); border-radius: 20px 20px 0 0;">
+                    <h5 class="modal-title text-white">
+                        <i class="fas fa-shopping-bag me-2"></i>Your Order Cart
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="cartItemsContainer">
+                        <!-- Cart items will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <div class="d-flex justify-content-between w-100 align-items-center">
+                        <div>
+                            <h4 class="text-success mb-0">Total: ₦<span id="cartTotal">0.00</span></h4>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                                Continue Shopping
+                            </button>
+                            {% if current_user.is_authenticated %}
+                            <button type="button" class="btn btn-success rounded-pill px-4 ms-2" onclick="checkout()" id="checkoutBtn" disabled>
+                                <i class="fas fa-check-circle me-2"></i>Checkout
+                            </button>
+                            {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-success rounded-pill px-4 ms-2">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login to Order
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+    {% block scripts %}{% endblock %}
+
+    <script>
+        // Page load animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            // Auto-dismiss alerts
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+
+            // Update cart count on page load
+            updateCartCount();
+        });
+
+        // Back to Top Button
+        const backToTopButton = document.getElementById('backToTop');
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                backToTopButton.style.display = 'block';
+                backToTopButton.classList.add('animate__fadeIn');
+                backToTopButton.classList.remove('animate__fadeOut');
+            } else {
+                backToTopButton.classList.add('animate__fadeOut');
+                backToTopButton.classList.remove('animate__fadeIn');
+                setTimeout(() => {
+                    if (window.pageYOffset <= 300) {
+                        backToTopButton.style.display = 'none';
+                    }
+                }, 500);
+            }
+        });
+
+        backToTopButton.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Search Toggle
+        function toggleSearch() {
+            const searchBox = document.querySelector('.search-box');
+            searchBox.classList.toggle('active');
+            if (searchBox.classList.contains('active')) {
+                document.getElementById('searchInput').focus();
+            }
+        }
+
+        // Newsletter Form
+        document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = this.querySelector('input[type="email"]').value;
+            if (email) {
+                showToast('🎉 Thank you for subscribing!', 'success');
+                this.reset();
+            }
+        });
+
+        // Floating cart animation
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+            
+            const floatingCartCount = document.getElementById('floatingCartCount');
+            const cartBadge = document.getElementById('cartCount');
+            
+            if (floatingCartCount) {
+                floatingCartCount.textContent = cartCount;
+                floatingCartCount.style.display = cartCount > 0 ? 'inline-block' : 'none';
+                
+                // Animate cart icon when items are added
+                if (cartCount > 0) {
+                    const cartIcon = document.querySelector('.floating-cart');
+                    cartIcon.classList.add('animate__pulse');
+                    setTimeout(() => {
+                        cartIcon.classList.remove('animate__pulse');
+                    }, 1000);
+                }
+            }
+            
+            if (cartBadge) {
+                cartBadge.textContent = cartCount;
+                cartBadge.style.display = cartCount > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        // View cart with animation
+        function viewCart() {
+            const modal = new bootstrap.Modal(document.getElementById('cartModal'));
+            updateCartModal();
+            modal.show();
+        }
+
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type} border-0`;
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            
+            const container = document.querySelector('.toast-container');
+            container.appendChild(toast);
+            
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+            
+            toast.addEventListener('hidden.bs.toast', () => {
+                toast.remove();
+            });
+        }
+
+        // Enhanced add to cart
+        function addToCart(itemId, quantity = 1) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const existingItem = cart.find(item => item.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({ id: itemId, quantity: quantity });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            
+            // Show success feedback
+            showToast('Item added to cart!', 'success');
+        }
+    </script>
+</body>
+</html>

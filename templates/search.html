@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Search - My Food by Hilda Baci{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <!-- Search Header -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h1 class="h3 mb-3">Search Menu</h1>
+                    <form action="{{ url_for('search') }}" method="GET" class="row g-3">
+                        <div class="col-md-10">
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   name="q" 
+                                   value="{{ query }}"
+                                   placeholder="Search for dishes, ingredients, or descriptions..."
+                                   required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Search Results -->
+            {% if query %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        Search Results for "{{ query }}"
+                        <span class="badge bg-success ms-2">{{ results|length }} items</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if results %}
+                    <div class="row g-4">
+                        {% for item in results %}
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="row g-0">
+                                    <div class="col-md-4">
+                                        {% if item.image_url %}
+                                        <img src="{{ url_for('uploaded_file', filename=item.image_url) }}" 
+                                             class="img-fluid rounded-start h-100 w-100" 
+                                             alt="{{ item.name }}"
+                                             style="object-fit: cover;">
+                                        {% else %}
+                                        <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                                            <i class="fas fa-utensils fa-3x text-muted"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="card-body">
+                                            <h5 class="card-title">{{ item.name }}</h5>
+                                            <p class="card-text text-muted small">
+                                                {{ item.description[:80] }}{% if item.description|length > 80 %}...{% endif %}
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <span class="h5 text-success">₦{{ "%.2f"|format(item.price) }}</span>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        {{ item.category.name if item.category else 'Uncategorized' }}
+                                                    </small>
+                                                </div>
+                                                <div>
+                                                    <button class="btn btn-sm btn-success" 
+                                                            onclick="addToCart({{ item.id }})">
+                                                        <i class="fas fa-plus"></i> Add
+                                                    </button>
+                                                    <a href="{{ url_for('menu') }}?category={{ item.category_id if item.category else '' }}" 
+                                                       class="btn btn-sm btn-outline-success ms-1">
+                                                        View Category
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4>No results found</h4>
+                        <p class="text-muted">Try searching with different keywords or browse our menu.</p>
+                        <a href="{{ url_for('menu') }}" class="btn btn-success">
+                            <i class="fas fa-utensils"></i> Browse Full Menu
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <!-- Popular Searches -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Popular Searches</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('search') }}?q=jollof" class="btn btn-outline-success">Jollof Rice</a>
+                        <a href="{{ url_for('search') }}?q=pepper+soup" class="btn btn-outline-success">Pepper Soup</a>
+                        <a href="{{ url_for('search') }}?q=small+chops" class="btn btn-outline-success">Small Chops</a>
+                        <a href="{{ url_for('search') }}?q=pounded+yam" class="btn btn-outline-success">Pounded Yam</a>
+                        <a href="{{ url_for('search') }}?q=okro" class="btn btn-outline-success">Okro Soup</a>
+                        <a href="{{ url_for('search') }}?q=grilled" class="btn btn-outline-success">Grilled Fish</a>
+                        <a href="{{ url_for('search') }}?q=plantain" class="btn btn-outline-success">Plantain</a>
+                        <a href="{{ url_for('search') }}?q=moi+moi" class="btn btn-outline-success">Moi Moi</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

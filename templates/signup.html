@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - My Food by Hilda Baci{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h2 class="mb-0">Create Your Account</h2>
+                    <p class="mb-0">Join My Food by Hilda Baci community</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{{ url_for('signup') }}" id="signupForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username *</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                            <div class="form-text">This will be your public display name</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                            <div class="form-text">We'll never share your email with anyone else</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">Password *</label>
+                                <input type="password" class="form-control" id="password" name="password" required 
+                                       onkeyup="checkPasswordStrength(this.value)">
+                                <div class="password-strength mt-2">
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" id="passwordStrengthBar" style="width: 0%;"></div>
+                                    </div>
+                                    <small id="passwordStrengthText" class="form-text"></small>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="confirm_password" class="form-label">Confirm Password *</label>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                                <div class="form-text" id="passwordMatch"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms & Conditions</a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">Create Account</button>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms & Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>My Food by Hilda Baci - Terms of Service</h6>
+                <p>By creating an account, you agree to:</p>
+                <ul>
+                    <li>Provide accurate information during registration</li>
+                    <li>Keep your login credentials secure</li>
+                    <li>Use the platform for lawful purposes only</li>
+                    <li>Respect our cancellation and refund policies</li>
+                    <li>Receive promotional emails (you can unsubscribe anytime)</li>
+                </ul>
+                <p>We reserve the right to suspend accounts that violate our terms.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function checkPasswordStrength(password) {
+        const bar = document.getElementById('passwordStrengthBar');
+        const text = document.getElementById('passwordStrengthText');
+        
+        let strength = 0;
+        let color = 'danger';
+        let message = 'Weak';
+        
+        if (password.length >= 8) strength += 25;
+        if (/[A-Z]/.test(password)) strength += 25;
+        if (/[0-9]/.test(password)) strength += 25;
+        if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+        
+        bar.style.width = strength + '%';
+        
+        if (strength >= 75) {
+            color = 'success';
+            message = 'Strong';
+        } else if (strength >= 50) {
+            color = 'warning';
+            message = 'Medium';
+        } else if (strength >= 25) {
+            color = 'danger';
+            message = 'Weak';
+        } else {
+            color = 'danger';
+            message = 'Very Weak';
+        }
+        
+        bar.className = `progress-bar bg-${color}`;
+        text.textContent = `Password strength: ${message}`;
+        text.className = `form-text text-${color}`;
+        
+        // Check password match
+        const confirmPassword = document.getElementById('confirm_password').value;
+        const matchText = document.getElementById('passwordMatch');
+        
+        if (confirmPassword) {
+            if (password === confirmPassword) {
+                matchText.textContent = 'Passwords match';
+                matchText.className = 'form-text text-success';
+            } else {
+                matchText.textContent = 'Passwords do not match';
+                matchText.className = 'form-text text-danger';
+            }
+        }
+    }
+    
+    document.getElementById('confirm_password').addEventListener('keyup', function() {
+        const password = document.getElementById('password').value;
+        checkPasswordStrength(password);
+    });
+    
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+        const terms = document.getElementById('terms').checked;
+        
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            showToast('Passwords do not match!', 'danger');
+            return false;
+        }
+        
+        if (!terms) {
+            e.preventDefault();
+            showToast('You must agree to the terms and conditions', 'warning');
+            return false;
+        }
+        
+        return true;
+    });
+</script>
+{% endblock %}

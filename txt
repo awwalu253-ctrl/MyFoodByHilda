@@ -1,0 +1,39 @@
+hilda-baci-restaurant/
+│
+├── app.py
+├── config.py
+├── requirements.txt
+├── .env
+│
+├── models/
+│   └── __init__.py
+│   └── user.py
+│   └── menu.py
+│   └── order.py
+│
+├── templates/
+│   ├── base.html
+│   ├── index.html
+│   ├── menu.html
+│   ├── about.html
+│   ├── login.html
+│   ├── signup.html
+│   ├── admin/
+│   │   ├── dashboard.html
+│   │   ├── menu_management.html
+│   │   └── orders.html
+│   └── customer/
+│       ├── dashboard.html
+│       ├── orders.html
+│       └── profile.html
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   └── main.js
+│   └── images/
+│       └── logo.png
+│
+└── uploads/
+    └── menu_items/

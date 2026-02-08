@@ -1,0 +1,985 @@
+{% extends "base.html" %}
+
+{% block title %}Home - My Food by Hilda Baci{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section Enhancements */
+    .hero-section {
+        position: relative;
+        background: linear-gradient(135deg, rgba(46, 139, 87, 0.9), rgba(46, 139, 87, 0.7)), 
+                    url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: white;
+        padding: 150px 0;
+        overflow: hidden;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        animation: floatBackground 60s linear infinite;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(255, 215, 0, 0.2);
+        backdrop-filter: blur(10px);
+        border: 2px solid gold;
+        border-radius: 50px;
+        padding: 8px 20px;
+        margin-bottom: 20px;
+        animation: pulseGlow 2s infinite;
+    }
+
+    .hero-badge i {
+        color: gold;
+        margin-right: 8px;
+        animation: bounce 2s infinite;
+    }
+
+    /* Featured Dishes Enhanced */
+    .featured-section {
+        position: relative;
+        background: linear-gradient(to bottom, #ffffff 0%, #f8f9fa 100%);
+        padding: 100px 0;
+    }
+
+    .dish-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-style: preserve-3d;
+        perspective: 1000px;
+        background: white;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .dish-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(46, 139, 87, 0.15);
+    }
+
+    .dish-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: var(--gradient-primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s ease;
+        z-index: 1;
+    }
+
+    .dish-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .dish-image {
+        height: 250px;
+        object-fit: cover;
+        transition: transform 0.8s ease;
+        position: relative;
+        width: 100%;
+    }
+
+    .dish-card:hover .dish-image {
+        transform: scale(1.1);
+    }
+
+    .dish-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.8) 100%);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        display: flex;
+        align-items: flex-end;
+        padding: 20px;
+    }
+
+    .dish-card:hover .dish-overlay {
+        opacity: 1;
+    }
+
+    /* About Section Enhancements */
+    .about-section {
+        position: relative;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        overflow: hidden;
+        padding: 100px 0;
+    }
+
+    .about-section::before {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        top: -150px;
+        right: -150px;
+        opacity: 0.1;
+        animation: rotate 20s linear infinite;
+    }
+
+    .chef-image {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        transform: rotate(-2deg);
+        transition: transform 0.6s ease;
+    }
+
+    .chef-image:hover {
+        transform: rotate(0deg) scale(1.02);
+    }
+
+    .chef-image::after {
+        content: '';
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        border: 2px solid white;
+        border-radius: 15px;
+        pointer-events: none;
+    }
+
+    .record-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--gradient-secondary);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 50px;
+        transform: rotate(5deg);
+        box-shadow: var(--shadow-md);
+        animation: float 3s ease-in-out infinite;
+        z-index: 2;
+    }
+
+    /* Categories Section */
+    .categories-section {
+        padding: 100px 0;
+    }
+
+    .category-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px 20px;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        height: 100%;
+    }
+
+    .category-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        z-index: 1;
+    }
+
+    .category-card:hover::before {
+        opacity: 1;
+    }
+
+    .category-card:hover {
+        transform: translateY(-10px) scale(1.05);
+        color: white;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .category-card > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    .category-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        transition: all 0.4s ease;
+        font-size: 2rem;
+        color: white;
+    }
+
+    .category-card:hover .category-icon {
+        background: white;
+        color: var(--primary-color);
+        transform: rotateY(180deg);
+    }
+
+    /* Statistics Section */
+    .stats-section {
+        background: var(--gradient-primary);
+        color: white;
+        position: relative;
+        overflow: hidden;
+        padding: 80px 0;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 30px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .stat-number {
+        font-size: 3.5rem;
+        font-weight: 800;
+        font-family: 'Playfair Display', serif;
+        background: linear-gradient(45deg, white, gold);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+        line-height: 1;
+    }
+
+    .stat-item i {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        opacity: 0.8;
+        display: block;
+    }
+
+    /* Testimonials */
+    .testimonials-section {
+        padding: 100px 0;
+        background: #f8f9fa;
+    }
+
+    .testimonial-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        margin-top: 50px;
+        transition: transform 0.4s ease;
+        height: 100%;
+    }
+
+    .testimonial-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .testimonial-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: var(--shadow-sm);
+        position: absolute;
+        top: -35px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .testimonial-rating {
+        color: gold;
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), 
+                    url('https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        padding: 100px 0;
+    }
+
+    .cta-pulse {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+
+    .cta-pulse::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: var(--gradient-primary);
+        opacity: 0.2;
+        animation: pulse 4s ease-in-out infinite;
+    }
+
+    /* Animations */
+    @keyframes floatBackground {
+        0% {
+            transform: translateY(0) translateX(0);
+        }
+        100% {
+            transform: translateY(-1000px) translateX(-1000px);
+        }
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% {
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        50% {
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+        }
+    }
+
+    @keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: rotate(5deg) translateY(0);
+        }
+        50% {
+            transform: rotate(5deg) translateY(-10px);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 0.1;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 0.3;
+            transform: scale(1.05);
+        }
+    }
+
+    /* Section Headers */
+    .section-header {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+
+    .section-header h2 {
+        font-size: 3rem;
+        font-weight: 800;
+        font-family: 'Playfair Display', serif;
+        margin-bottom: 15px;
+    }
+
+    .section-header .text-success {
+        position: relative;
+        display: inline-block;
+    }
+
+    .section-header .text-success::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--gradient-primary);
+        border-radius: 2px;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 100px 0;
+            background-attachment: scroll;
+            min-height: 80vh;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+        }
+        
+        .dish-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-header h2 {
+            font-size: 2.2rem;
+        }
+        
+        .featured-section,
+        .about-section,
+        .categories-section,
+        .testimonials-section,
+        .cta-section {
+            padding: 60px 0;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .hero-section h1 {
+            font-size: 2.5rem;
+        }
+        
+        .section-header h2 {
+            font-size: 1.8rem;
+        }
+        
+        .stat-item {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Parallax -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content animate__animated animate__fadeInUp">
+            <div class="hero-badge">
+                <i class="fas fa-award"></i>
+                <span>Guinness World Record Holder</span>
+            </div>
+            <h1 class="display-2 fw-bold mb-4" style="font-family: 'Playfair Display', serif; text-shadow: 2px 2px 10px rgba(0,0,0,0.3);">
+                Savor the Taste of History
+            </h1>
+            <p class="lead mb-4 fs-4">
+                Experience authentic Nigerian cuisine crafted by Chef Hilda Baci, 
+                Guinness World Record holder for the longest cooking marathon.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('menu') }}" class="btn btn-success btn-lg px-5 py-3 rounded-pill shadow-lg hover-grow">
+                    <i class="fas fa-utensils me-2"></i>Explore Menu
+                </a>
+                {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('signup') }}" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill hover-grow">
+                    <i class="fas fa-bolt me-2"></i>Order Now
+                </a>
+                {% endif %}
+                <a href="#featured" class="btn btn-light btn-lg px-5 py-3 rounded-pill text-success shadow-sm hover-grow">
+                    <i class="fas fa-fire me-2"></i>Featured Dishes
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-item" data-animation="fadeInUp">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-number" data-count="93">0</div>
+                    <p class="mb-0">Hours Cooked</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item" data-animation="fadeInUp" data-delay="100">
+                    <i class="fas fa-utensils"></i>
+                    <div class="stat-number" data-count="100">0</div>
+                    <p class="mb-0">Dishes Created</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item" data-animation="fadeInUp" data-delay="200">
+                    <i class="fas fa-users"></i>
+                    <div class="stat-number" data-count="5000">0</div>
+                    <p class="mb-0">Happy Customers</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-item" data-animation="fadeInUp" data-delay="300">
+                    <i class="fas fa-star"></i>
+                    <div class="stat-number" data-count="4.9">0</div>
+                    <p class="mb-0">Average Rating</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Dishes -->
+<section id="featured" class="featured-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured <span class="text-success">Masterpieces</span></h2>
+            <p class="lead text-muted">Chef Hilda's signature dishes that made world history</p>
+            <div class="d-flex justify-content-center">
+                <div class="divider-gradient"></div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for item in featured_items %}
+            <div class="col-lg-4 col-md-6">
+                <div class="dish-card" data-animation="fadeInUp" data-delay="{{ loop.index * 100 }}">
+                    <div class="position-relative overflow-hidden rounded-4">
+                        {% if item.image_url %}
+                        <img src="{{ url_for('uploaded_file', filename=item.image_url) }}" 
+                             class="dish-image" alt="{{ item.name }}">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" 
+                             class="dish-image" alt="{{ item.name }}">
+                        {% endif %}
+                        <div class="dish-overlay">
+                            <div>
+                                <button class="btn btn-success btn-sm rounded-pill px-4" 
+                                        onclick="addToCart({{ item.id }})">
+                                    <i class="fas fa-plus me-1"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold mb-0">{{ item.name }}</h5>
+                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                ₦{{ "%.2f"|format(item.price) }}
+                            </span>
+                        </div>
+                        <p class="text-muted mb-3">{{ item.description[:120] }}...</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-star text-warning me-1"></i>
+                                <small class="text-muted">4.8 (124 reviews)</small>
+                            </div>
+                            <button class="btn btn-outline-success btn-sm rounded-pill" 
+                                    onclick="quickView({{ item.id }})">
+                                <i class="fas fa-eye me-1"></i> Quick View
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{{ url_for('menu') }}" class="btn btn-outline-success btn-lg px-5 py-3 rounded-pill hover-grow">
+                <i class="fas fa-book-open me-2"></i> View Full Menu
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <div class="position-relative">
+                    <img src="https://images.unsplash.com/photo-1600566752355-35792bedcfea?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" 
+                         class="chef-image w-100" alt="Chef Hilda Baci">
+                    <div class="record-badge">
+                        <i class="fas fa-trophy me-2"></i>
+                        <strong>World Record</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="ps-lg-5">
+                    <h2 class="display-4 fw-bold mb-4">
+                        The <span class="text-success">Story</span> Behind<br>The Legend
+                    </h2>
+                    <p class="lead text-muted mb-4">
+                        Hilda Baci isn't just a chef; she's a cultural icon who put Nigerian cuisine on the world map.
+                    </p>
+                    <div class="mb-4">
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="bg-success rounded-circle p-2 me-3">
+                                <i class="fas fa-award text-white"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Guinness World Record</h5>
+                                <p class="mb-0">93 hours, 11 minutes of non-stop cooking</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="bg-success rounded-circle p-2 me-3">
+                                <i class="fas fa-utensils text-white"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">100+ Authentic Dishes</h5>
+                                <p class="mb-0">Traditional recipes with modern presentation</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start">
+                            <div class="bg-success rounded-circle p-2 me-3">
+                                <i class="fas fa-heart text-white"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Passion for Nigerian Cuisine</h5>
+                                <p class="mb-0">Preserving culture through culinary excellence</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{{ url_for('about') }}" class="btn btn-success btn-lg px-4 rounded-pill">
+                            <i class="fas fa-book me-2"></i> Full Story
+                        </a>
+                        <a href="#" class="btn btn-outline-success btn-lg px-4 rounded-pill">
+                            <i class="fas fa-play-circle me-2"></i> Watch Documentary
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Culinary <span class="text-success">Categories</span></h2>
+            <p class="lead text-muted">Explore our diverse menu categories</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-lg-3 col-md-6">
+                <div class="category-card hover-lift" data-animation="fadeInUp" data-delay="{{ loop.index * 100 }}">
+                    <div class="category-icon">
+                        {% if loop.index == 1 %}
+                            <i class="fas fa-drumstick-bite"></i>
+                        {% elif loop.index == 2 %}
+                            <i class="fas fa-fish"></i>
+                        {% elif loop.index == 3 %}
+                            <i class="fas fa-seedling"></i>
+                        {% else %}
+                            <i class="fas fa-bread-slice"></i>
+                        {% endif %}
+                    </div>
+                    <h4 class="fw-bold mb-3">{{ category.name }}</h4>
+                    <p class="text-muted mb-4">{{ category.description[:80] }}...</p>
+                    <a href="{{ url_for('menu') }}?category={{ category.id }}" 
+                       class="btn btn-outline-success btn-sm rounded-pill">
+                        Explore <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>What Our <span class="text-success">Customers</span> Say</h2>
+            <p class="lead text-muted">Join thousands of satisfied food lovers</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="testimonial-card" data-animation="fadeInUp">
+                    <img src="https://randomuser.me/api/portraits/women/32.jpg" 
+                         class="testimonial-avatar" alt="Customer">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="mb-3">"The jollof rice is absolutely legendary! Just like Chef Hilda promised during her world record attempt."</p>
+                    <h6 class="fw-bold mb-1">Amina Adekunle</h6>
+                    <small class="text-muted">Food Critic</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card" data-animation="fadeInUp" data-delay="100">
+                    <img src="https://randomuser.me/api/portraits/men/54.jpg" 
+                         class="testimonial-avatar" alt="Customer">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="mb-3">"Finally, authentic Nigerian flavors delivered with world-class presentation. Worth every penny!"</p>
+                    <h6 class="fw-bold mb-1">Chinedu Okoro</h6>
+                    <small class="text-muted">Regular Customer</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card" data-animation="fadeInUp" data-delay="200">
+                    <img src="https://randomuser.me/api/portraits/women/67.jpg" 
+                         class="testimonial-avatar" alt="Customer">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="mb-3">"The pepper soup reminded me of my grandmother's cooking. Truly authentic and heartwarming."</p>
+                    <h6 class="fw-bold mb-1">Chioma Nwosu</h6>
+                    <small class="text-muted">Food Blogger</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="cta-pulse"></div>
+    <div class="container position-relative">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <h2 class="display-4 fw-bold mb-4">Ready to Taste History?</h2>
+                <p class="lead mb-5">Order now and experience the legendary flavors that broke a world record.</p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center">
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('signup') }}" 
+                       class="btn btn-success btn-lg px-5 py-3 rounded-pill shadow-lg hover-grow">
+                        <i class="fas fa-user-plus me-2"></i> Create Account
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('menu') }}" 
+                       class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill hover-grow">
+                        <i class="fas fa-shopping-bag me-2"></i> Order Now
+                    </a>
+                    <a href="tel:+2348123456789" 
+                       class="btn btn-light btn-lg px-5 py-3 rounded-pill text-success shadow-sm hover-grow">
+                        <i class="fas fa-phone me-2"></i> Call to Order
+                    </a>
+                </div>
+                <div class="mt-5">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="text-white">
+                                <i class="fas fa-shipping-fast fa-2x mb-3"></i>
+                                <h5>Fast Delivery</h5>
+                                <small>Within 30-45 minutes</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-white">
+                                <i class="fas fa-shield-alt fa-2x mb-3"></i>
+                                <h5>100% Safe</h5>
+                                <small>Contactless delivery option</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-white">
+                                <i class="fas fa-headset fa-2x mb-3"></i>
+                                <h5>24/7 Support</h5>
+                                <small>We're always here to help</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const animation = entry.target.getAttribute('data-animation');
+                const delay = entry.target.getAttribute('data-delay') || 0;
+                
+                setTimeout(() => {
+                    entry.target.classList.add('animate__animated', `animate__${animation}`);
+                }, parseInt(delay));
+                
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    });
+
+    // Observe all elements with data-animation attribute
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('[data-animation]').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // Initialize counter animation
+        animateCounters();
+        
+        // Initialize button hover effects
+        document.querySelectorAll('.hover-grow').forEach(button => {
+            button.addEventListener('mouseenter', () => {
+                button.style.transform = 'scale(1.05)';
+            });
+            button.addEventListener('mouseleave', () => {
+                button.style.transform = 'scale(1)';
+            });
+        });
+        
+        document.querySelectorAll('.hover-lift').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-10px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Parallax effect for hero section
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero-section');
+            if (hero) {
+                hero.style.backgroundPositionY = scrolled * 0.5 + 'px';
+            }
+        });
+    });
+
+    // Animated counter for statistics
+    function animateCounters() {
+        const counters = document.querySelectorAll('.stat-number');
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-count'));
+            const duration = 2000;
+            const step = target / (duration / 16);
+            let current = 0;
+            
+            const updateCounter = () => {
+                current += step;
+                if (current < target) {
+                    counter.textContent = Math.ceil(current);
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counter.textContent = target;
+                }
+            };
+            
+            const counterObserver = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    updateCounter();
+                    counterObserver.unobserve(counter);
+                }
+            });
+            
+            counterObserver.observe(counter);
+        });
+    }
+
+    // Quick view function for dishes
+    function quickView(itemId) {
+        // Show loading animation
+        showToast('<i class="fas fa-spinner fa-spin me-2"></i> Loading dish details...', 'info');
+        
+        // In a real application, this would fetch dish details via AJAX
+        setTimeout(() => {
+            showToast('Detailed dish view coming soon!', 'info');
+        }, 1000);
+    }
+
+    // Enhanced add to cart with animation
+    function addToCart(itemId, quantity = 1) {
+        // Get current cart from localStorage
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        
+        // Check if item already in cart
+        const existingItem = cart.find(item => item.id === itemId);
+        
+        if (existingItem) {
+            existingItem.quantity += quantity;
+        } else {
+            cart.push({ id: itemId, quantity: quantity });
+        }
+        
+        // Save updated cart
+        localStorage.setItem('cart', JSON.stringify(cart));
+        
+        // Update cart count with animation
+        updateCartCount();
+        
+        // Show success animation
+        const addBtn = event.target.closest('.btn');
+        const originalHTML = addBtn.innerHTML;
+        addBtn.innerHTML = '<i class="fas fa-check me-1"></i> Added!';
+        addBtn.classList.remove('btn-outline-success');
+        addBtn.classList.add('btn-success');
+        
+        // Animate cart icon
+        const cartIcon = document.querySelector('.floating-cart');
+        cartIcon.classList.add('animate__bounce');
+        
+        // Reset button after animation
+        setTimeout(() => {
+            addBtn.innerHTML = originalHTML;
+            addBtn.classList.remove('btn-success');
+            addBtn.classList.add('btn-outline-success');
+            cartIcon.classList.remove('animate__bounce');
+        }, 1500);
+        
+        // Show toast notification
+        showToast('Item added to cart!', 'success');
+    }
+</script>
+{% endblock %}

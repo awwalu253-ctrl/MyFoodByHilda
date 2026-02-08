@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h1 class="display-1 text-muted">404</h1>
+            <h2 class="mb-4">Page Not Found</h2>
+            <p class="lead mb-4">
+                Sorry, the page you are looking for doesn't exist or has been moved.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('index') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-home"></i> Go Home
+                </a>
+                <a href="{{ url_for('menu') }}" class="btn btn-outline-success btn-lg">
+                    <i class="fas fa-utensils"></i> Browse Menu
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

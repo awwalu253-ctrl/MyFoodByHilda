@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - My Food by Hilda Baci{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Contact Information -->
+        <div class="col-lg-5 mb-4">
+            <h1 class="display-5 mb-4">Contact Us</h1>
+            <p class="lead mb-4">We'd love to hear from you! Get in touch with us.</p>
+            
+            <div class="contact-info">
+                <div class="d-flex align-items-start mb-4">
+                    <div class="icon-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                         style="width: 50px; height: 50px;">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <h5>Our Location</h5>
+                        <p class="text-muted mb-0">
+                            My Food by Hilda Baci Restaurant<br>
+                            Victoria Island, Lagos, Nigeria
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-start mb-4">
+                    <div class="icon-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                         style="width: 50px; height: 50px;">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div>
+                        <h5>Phone Number</h5>
+                        <p class="text-muted mb-0">
+                            +234 812 345 6789<br>
+                            +234 908 765 4321
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-start mb-4">
+                    <div class="icon-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                         style="width: 50px; height: 50px;">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div>
+                        <h5>Email Address</h5>
+                        <p class="text-muted mb-0">
+                            info@myfoodbyhilda.com<br>
+                            orders@myfoodbyhilda.com
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="d-flex align-items-start">
+                    <div class="icon-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                         style="width: 50px; height: 50px;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h5>Opening Hours</h5>
+                        <p class="text-muted mb-0">
+                            Monday - Sunday: 8:00 AM - 10:00 PM<br>
+                            Delivery: 10:00 AM - 9:00 PM
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Social Media -->
+            <div class="mt-5">
+                <h5 class="mb-3">Follow Us</h5>
+                <div class="d-flex gap-3">
+                    <a href="#" class="btn btn-outline-success btn-lg rounded-circle">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline-success btn-lg rounded-circle">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline-success btn-lg rounded-circle">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline-success btn-lg rounded-circle">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Form -->
+        <div class="col-lg-7">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Send us a Message</h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{{ url_for('contact') }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">Your Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Your Email *</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject *</label>
+                            <select class="form-select" id="subject" name="subject" required>
+                                <option value="" selected disabled>Select a subject</option>
+                                <option value="General Inquiry">General Inquiry</option>
+                                <option value="Order Issue">Order Issue</option>
+                                <option value="Reservation">Reservation</option>
+                                <option value="Catering Inquiry">Catering Inquiry</option>
+                                <option value="Feedback">Feedback</option>
+                                <option value="Partnership">Partnership</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Your Message *</label>
+                            <textarea class="form-control" id="message" name="message" rows="6" required></textarea>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- FAQ Section -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Frequently Asked Questions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    What are your delivery hours?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    We deliver from 10:00 AM to 9:00 PM daily. Orders placed after 8:30 PM will be delivered the next day.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    What payment methods do you accept?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    We accept cash on delivery, bank transfers, and online payments via our website.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    Do you offer catering services?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Yes! We offer catering services for events, parties, and corporate functions. Please contact us for custom menus and pricing.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Section -->
+<div class="container-fluid bg-light py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2>Find Us</h2>
+            <p class="text-muted">Visit our restaurant location</p>
+        </div>
+        <div class="card">
+            <div class="card-body p-0">
+                <!-- In a real app, you would embed a Google Map here -->
+                <div class="bg-secondary text-white text-center py-5" style="height: 400px;">
+                    <i class="fas fa-map-marked-alt fa-4x mb-3"></i>
+                    <h4>Map Location</h4>
+                    <p class="mb-0">My Food by Hilda Baci Restaurant<br>Victoria Island, Lagos, Nigeria</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const subject = document.getElementById('subject').value;
+        const message = document.getElementById('message').value;
+        
+        if (!name || !email || !subject || !message) {
+            e.preventDefault();
+            showToast('Please fill in all required fields', 'warning');
+        }
+    });
+</script>
+{% endblock %}
